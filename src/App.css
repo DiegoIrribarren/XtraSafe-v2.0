@@ -1,0 +1,142 @@
+/* ==========================================================================
+   LAYOUT PRINCIPAL, RESUMEN Y TABLA (XtraSafe)
+   ========================================================================== */
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app-main {
+  width: 100%;
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .app-main {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  }
+}
+
+.app-main section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Resumen mensual */
+.resumen-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.resumen-header > div:first-child {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+
+.resumen-mes-control {
+  min-width: 0;
+  flex: 0 1 155px;
+  max-width: 100%;
+}
+
+.resumen-mes-control select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 0;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.desglose-cajitas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cajita-stat {
+  min-width: 0;
+}
+
+/* Tabla de días registrados */
+.tabla-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.tabla-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+
+.tabla-excel-ui {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  background-color: var(--bg-input);
+}
+
+.tabla-excel-ui th,
+.tabla-excel-ui td {
+  border: 1px solid var(--border-subtle);
+  padding: 8px 9px;
+  vertical-align: middle;
+}
+
+.tabla-excel-ui th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background-color: var(--bg-app);
+  text-align: center;
+}
+
+/* Ajuste para pantallas angostas */
+@media (max-width: 480px) {
+  .navbar {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .navbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .resumen-mes-control {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .desglose-cajitas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cajita-stat {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+
+  .fila-horarios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
