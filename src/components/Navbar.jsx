@@ -12,7 +12,10 @@ export function Navbar({
   onToggleTheme,
 }) {
   const esOscuro = theme === "dark";
-  const logoSrc = esOscuro ? "/icons/logo-dark.svg" : "/icons/logo-light.svg";
+  const base = (import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
+  const logoSrc = esOscuro
+    ? `${base}icons/logo-dark.svg`
+    : `${base}icons/logo-light.svg`;
   const nombreVisible = formatearSaludoNombre(userName);
 
   return (
