@@ -1,3 +1,4 @@
+import { aNumeroSeguro, formatearHoras } from "../utils/formato";
 const MESES_CORTOS = [
   "ene",
   "feb",
@@ -69,18 +70,6 @@ function normalizarRangoHorario(valor = "") {
   return String(valor || "").replace(/\s*[–-]\s*/g, "-").trim();
 }
 
-function aNumeroSeguro(valor, fallback = 0) {
-  const num = Number(valor);
-  return Number.isFinite(num) ? num : fallback;
-}
-
-function formatearHoras(valor) {
-  const num = aNumeroSeguro(valor, 0);
-  const decimas = Math.round(num * 10);
-  const entero = Math.trunc(decimas / 10);
-  const fraccion = Math.abs(decimas % 10);
-  return fraccion === 0 ? String(entero) : `${entero}.${fraccion}`;
-}
 
 export function ReporteImpresion({
   mesSeleccionado = "2026-12",
