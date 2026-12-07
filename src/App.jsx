@@ -123,8 +123,10 @@ export function App() {
     setRegistros(nuevosRegistros);
   };
 
+  // CAMBIO: la ruta del logo ahora usa BASE_URL (/XtraSafe-v2.0/)
+  const base = import.meta.env.BASE_URL;
   const logoSrc =
-    theme === "dark" ? "/icons/logo-dark.svg" : "/icons/logo-light.svg";
+    theme === "dark" ? `${base}icons/logo-dark.svg` : `${base}icons/logo-light.svg`;
 
   return (
     <>
