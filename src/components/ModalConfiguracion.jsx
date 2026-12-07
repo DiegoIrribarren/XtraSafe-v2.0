@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { obtenerValorHora } from "../utils/calculos";
 
 const REGEX_DNI = /^\d{8}$/;
@@ -28,7 +28,10 @@ function normalizarConfig(raw = {}) {
   return {
     nombre: String(raw.nombre ?? "").slice(0, MAX_NOMBRE),
     dni: String(raw.dni ?? "").replace(/\D/g, "").slice(0, 8),
-    basico: typeof basicoNum === "number" && Number.isFinite(basicoNum) ? basicoNum : "",
+    basico:
+      typeof basicoNum === "number" && Number.isFinite(basicoNum)
+        ? basicoNum
+        : "",
     asignacion,
     montoAsignacion:
       typeof montoAsigNum === "number" && Number.isFinite(montoAsigNum)
@@ -49,23 +52,10 @@ export function ModalConfiguracion({
   const [form, setForm] = useState(() => normalizarConfig(config));
   const [errorMsg, setErrorMsg] = useState("");
 
-  useEffect(() => {
-    setForm(normalizarConfig(config));
-    setErrorMsg("");
-  }, [config, abierto]);
-
   if (!abierto) return null;
 
   const formNormalizado = normalizarConfig(form);
   const valorHora = obtenerValorHora(formNormalizado);
-
-  const datosValidos =
-    form.nombre.trim().length > 0 &&
-    REGEX_DNI.test(form.dni.trim()) &&
-    Number.isFinite(Number(form.basico)) &&
-    Number(form.basico) > 0 &&
-    Number.isFinite(Number(form.multiplicador)) &&
-    Number(form.multiplicador) >= 1;
 
   const handleChange = (campo) => (e) => {
     const { type, value } = e.target;
@@ -132,7 +122,10 @@ export function ModalConfiguracion({
       return;
     }
 
-    if (form.asignacion === "si" && (!Number.isFinite(montoAsigNum) || montoAsigNum <= 0)) {
+    if (
+      form.asignacion === "si" &&
+      (!Number.isFinite(montoAsigNum) || montoAsigNum <= 0)
+    ) {
       setErrorMsg("Ingresa un monto válido de asignación familiar.");
       return;
     }
@@ -272,15 +265,18 @@ export function ModalConfiguracion({
             <p
               className="texto-ayuda"
               role="alert"
-              style={{ color: "var(--accent-red)", fontWeight: 600, marginTop: "-6px", marginBottom: "10px" }}
+              style={{
+                color: "var(--accent-red)",
+                fontWeight: 600,
+                marginTop: "-6px",
+                marginBottom: "10px",
+              }}
             >
               {errorMsg}
             </p>
           )}
 
-          <button type="submit" disabled={!datosValidos}>
-            Guardar datos
-          </button>
+          <button type="submit">Guardar datos</button>
         </form>
       </div>
     </div>

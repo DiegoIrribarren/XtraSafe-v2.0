@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { FormularioCaso } from "./components/FormularioCaso";
 import { FormularioDia } from "./components/FormularioDia";
 import { ModalConfiguracion } from "./components/ModalConfiguracion";
+import { ReporteBonoImpresion } from "./components/ReporteBonoImpresion";
 import { ReporteImpresion } from "./components/ReporteImpresion";
+import { ResumenBono } from "./components/ResumenBono";
 import { ResumenMes } from "./components/ResumenMes";
+import { TablaCasos } from "./components/TablaCasos";
 import { TablaRegistros } from "./components/TablaRegistros";
 import { calcularResumenMensual } from "./utils/calculos";
 
@@ -10,7 +14,56 @@ const STORAGE_KEYS = {
   registros: "xtrasafe_registros_v1",
   theme: "xtrasafe_theme_v1",
   config: "xtrasafe_config_v1",
+  casos: "xtrasafe_casos_v1",
 };
+
+const MONTO_POR_CASO_DEFAULT = 7;
+
+const NOMBRES_CORTOS_MES = {
+  1: "Ene",
+  2: "Feb",
+  3: "Mar",
+  4: "Abr",
+  5: "May",
+  6: "Jun",
+  7: "Jul",
+  8: "Ago",
+  9: "Set",
+  10: "Oct",
+  11: "Nov",
+  12: "Dic",
+};
+
+const PERIODOS_BONO = [
+  {
+    value: "ene-mar",
+    mesesIdx: [1, 2, 3],
+    rangoMeses: "Enero, Febrero y Marzo",
+    mesCierre: "marzo",
+    pagoEstimado: "fines de abril",
+  },
+  {
+    value: "abr-jun",
+    mesesIdx: [4, 5, 6],
+    rangoMeses: "Abril, Mayo y Junio",
+    mesCierre: "junio",
+    pagoEstimado: "fines de julio",
+  },
+  {
+    value: "jul-set",
+    mesesIdx: [7, 8, 9],
+    rangoMeses: "Julio, Agosto y Setiembre",
+    mesCierre: "setiembre",
+    pagoEstimado: "fines de octubre",
+  },
+  {
+    value: "oct-dic",
+    mesesIdx: [10, 11, 12],
+    rangoMeses: "Octubre, Noviembre y Diciembre",
+    mesCierre: "diciembre",
+    pagoEstimado: "fines de enero",
+  },
+];
 
 const CONFIG_VACIA = {
   nombre: "",
@@ -69,6 +122,9 @@ export function App() {
   const [registros, setRegistros] = useState(
     () => leerStorage(STORAGE_KEYS.registros, [])
   );
+  const [casos, setCasos] = useState(() => leerStorage(STORAGE_KEYS.casos, []));
+  const [vistaActiva, setVistaActiva] = useState("inicio");
+  const [periodoBono, setPeriodoBono] = useState("oct-dic");
   const [config, setConfig] = useState(() => ({
     ...CONFIG_VACIA,
     ...leerStorage(STORAGE_KEYS.config, {}),
@@ -96,6 +152,10 @@ export function App() {
   }, [registros]);
 
   useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.casos, JSON.stringify(casos));
+  }, [casos]);
+
+  useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
   }, [config]);
 
@@ -103,6 +163,62 @@ export function App() {
     () => calcularResumenMensual(registros, mesSeleccionado, config),
     [registros, mesSeleccionado, config]
   );
+
+  const datosBono = useMemo(() => {
+    const [anioStr] = (mesSeleccionado || "2026-12").split("-");
+    const anioBase = Number(anioStr) || 2026;
+    const basePeriodo =
+      PERIODOS_BONO.find((p) => p.value === periodoBono) || PERIODOS_BONO[3];
+
+    const anioPeriodo =
+      periodoBono === "ene-mar" && mesSeleccionado?.startsWith("2026-")
+        ? anioBase + 1
+        : anioBase;
+
+    const prefijosMes = basePeriodo.mesesIdx.map(
+      (m) => `${anioPeriodo}-${String(m).padStart(2, "0")}`
+    );
+
+    const casosPeriodo = casos.filter((c) =>
+      prefijosMes.some((prefijo) => (c.fecha || "").startsWith(prefijo))
+    );
+
+    const autorizadosCount = casosPeriodo.filter(
+      (c) => c.autorizado === "si"
+    ).length;
+    const noAutorizadosCount = casosPeriodo.length - autorizadosCount;
+    const bonoAcumulado = autorizadosCount * MONTO_POR_CASO_DEFAULT;
+
+    const conteoPorMes = basePeriodo.mesesIdx.map((mesNumero) => {
+      const prefijo = `${anioPeriodo}-${String(mesNumero).padStart(2, "0")}`;
+      const casosMes = casos.filter((c) => (c.fecha || "").startsWith(prefijo));
+      const autorizadosMes = casosMes.filter(
+        (c) => c.autorizado === "si"
+      ).length;
+      const montoMes = autorizadosMes * MONTO_POR_CASO_DEFAULT;
+
+      return {
+        prefijo,
+        nombreCorto: NOMBRES_CORTOS_MES[mesNumero],
+        total: casosMes.length,
+        autorizados: autorizadosMes,
+        monto: montoMes,
+      };
+    });
+
+    return {
+      infoPeriodo: {
+        ...basePeriodo,
+        anio: anioPeriodo,
+        tituloCorto: `${basePeriodo.rangoMeses.toUpperCase()} ${anioPeriodo}`,
+      },
+      casosPeriodo,
+      autorizadosCount,
+      noAutorizadosCount,
+      bonoAcumulado,
+      conteoPorMes,
+    };
+  }, [casos, mesSeleccionado, periodoBono]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
@@ -123,10 +239,19 @@ export function App() {
     setRegistros(nuevosRegistros);
   };
 
-  // CAMBIO: la ruta del logo ahora usa BASE_URL (/XtraSafe-v2.0/)
+  const handleAgregarCaso = (nuevoCaso) => {
+    setCasos((prev) => [nuevoCaso, ...prev]);
+  };
+
+  const handleEliminarCaso = (id) => {
+    setCasos((prev) => prev.filter((c) => c.id !== id));
+  };
+
   const base = import.meta.env.BASE_URL;
   const logoSrc =
     theme === "dark" ? `${base}icons/logo-dark.svg` : `${base}icons/logo-light.svg`;
+
+  const esVistaBonos = vistaActiva === "bonos";
 
   return (
     <>
@@ -137,8 +262,14 @@ export function App() {
           <button type="button" className="btn-theme" onClick={() => window.print()}>
             Imprimir / PDF
           </button>
-          <button type="button" className="btn-casos">
-            Casos / Bono →
+          <button
+            type="button"
+            className="btn-casos"
+            onClick={() =>
+              setVistaActiva((prev) => (prev === "bonos" ? "inicio" : "bonos"))
+            }
+          >
+            {esVistaBonos ? "← Inicio" : "Bonos →"}
           </button>
           <button
             type="button"
@@ -156,21 +287,42 @@ export function App() {
         </div>
       </header>
 
-      <main className="app-main">
-        <ResumenMes
-          mesSeleccionado={mesSeleccionado}
-          onCambiarMes={setMesSeleccionado}
-          opcionesMeses={opcionesMeses}
-          resumen={resumen}
-        />
-        <FormularioDia onGuardarDia={handleGuardarDia} />
-        <TablaRegistros
-          registros={registros}
-          mesSeleccionado={mesSeleccionado}
-          config={config}
-          onEliminarRegistro={handleEliminarRegistro}
-        />
-      </main>
+      {!esVistaBonos ? (
+        <main className="app-main">
+          <ResumenMes
+            mesSeleccionado={mesSeleccionado}
+            onCambiarMes={setMesSeleccionado}
+            opcionesMeses={opcionesMeses}
+            resumen={resumen}
+          />
+          <FormularioDia onGuardarDia={handleGuardarDia} />
+          <TablaRegistros
+            registros={registros}
+            mesSeleccionado={mesSeleccionado}
+            config={config}
+            onEliminarRegistro={handleEliminarRegistro}
+          />
+        </main>
+      ) : (
+        <main className="app-main">
+          <ResumenBono
+            autorizadosCount={datosBono.autorizadosCount}
+            noAutorizadosCount={datosBono.noAutorizadosCount}
+            bonoAcumulado={datosBono.bonoAcumulado}
+            montoPorCaso={MONTO_POR_CASO_DEFAULT}
+            periodoBono={periodoBono}
+            onCambiarPeriodoBono={setPeriodoBono}
+            infoPeriodo={datosBono.infoPeriodo}
+            conteoPorMes={datosBono.conteoPorMes}
+            casosPeriodo={datosBono.casosPeriodo}
+          />
+          <FormularioCaso onAgregarCaso={handleAgregarCaso} />
+          <TablaCasos
+            casos={datosBono.casosPeriodo}
+            onEliminarCaso={handleEliminarCaso}
+          />
+        </main>
+      )}
 
       <ModalConfiguracion
         key={`${modalAbierto}-${config.dni}-${config.basico}`}
@@ -186,11 +338,24 @@ export function App() {
         onImportarCopia={handleImportarCopia}
       />
 
-      <ReporteImpresion
-        mesSeleccionado={mesSeleccionado}
-        registros={registros}
-        usuario={{ nombre: config.nombre, dni: config.dni }}
-      />
+      {esVistaBonos ? (
+        <ReporteBonoImpresion
+          usuario={{ nombre: config.nombre, dni: config.dni }}
+          infoPeriodo={datosBono.infoPeriodo}
+          autorizadosCount={datosBono.autorizadosCount}
+          noAutorizadosCount={datosBono.noAutorizadosCount}
+          montoPorCaso={MONTO_POR_CASO_DEFAULT}
+          bonoAcumulado={datosBono.bonoAcumulado}
+          conteoPorMes={datosBono.conteoPorMes}
+          casosPeriodo={datosBono.casosPeriodo}
+        />
+      ) : (
+        <ReporteImpresion
+          mesSeleccionado={mesSeleccionado}
+          registros={registros}
+          usuario={{ nombre: config.nombre, dni: config.dni }}
+        />
+      )}
     </>
   );
 }

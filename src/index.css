@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1. VARIABLES DE TEMA (CLARO / OSCURO)
+1. VARIABLES DE TEMA (CLARO / OSCURO)
    ========================================================================== */
 :root,
 [data-theme="light"] {
@@ -29,7 +29,7 @@
 }
 
 /* ==========================================================================
-   2. RESET GLOBAL Y BARRA SUPERIOR (NAVBAR)
+2. RESET GLOBAL Y BARRA SUPERIOR (NAVBAR)
    ========================================================================== */
 *,
 *::before,
@@ -114,7 +114,7 @@ body,
 }
 
 /* ==========================================================================
-   3. CONTENEDOR PRINCIPAL, TARJETAS Y FORMULARIO (FormularioDia)
+3. CONTENEDOR PRINCIPAL, TARJETAS Y FORMULARIO (FormularioDia)
    ========================================================================== */
 .app-main {
   width: 100%;
@@ -226,7 +226,7 @@ body,
 }
 
 /* ==========================================================================
-   4. RESUMEN MENSUAL (ResumenMes)
+4. RESUMEN MENSUAL (ResumenMes)
    ========================================================================== */
 .resumen-header {
   display: flex;
@@ -342,7 +342,7 @@ body,
 }
 
 /* ==========================================================================
-   5. TABLA DE DÍAS REGISTRADOS EN PANTALLA (TablaRegistros)
+5. TABLA DE DÍAS REGISTRADOS EN PANTALLA (TablaRegistros)
    ========================================================================== */
 .tabla-card {
   grid-column: 1 / -1;
@@ -475,7 +475,7 @@ body,
 }
 
 /* ==========================================================================
-   6. AJUSTES RESPONSIVE PARA PANTALLAS ANGOSTAS (MÓVIL / VENTANA REDUCIDA)
+6. AJUSTES RESPONSIVE PARA PANTALLAS ANGOSTAS (MÓVIL / VENTANA REDUCIDA)
    ========================================================================== */
 @media (max-width: 480px) {
   .navbar {
@@ -518,9 +518,10 @@ body,
 }
 
 /* ==========================================================================
-   7. HOJA A4 E IMPRESIÓN / PDF (ReporteImpresion)
+7. HOJA A4 E IMPRESIÓN / PDF (ReporteImpresion y ReporteBonoImpresion)
    ========================================================================== */
-.hoja-a4-reporte {
+.hoja-a4-reporte,
+.reporte-impresion {
   display: none;
 }
 
@@ -549,7 +550,8 @@ body,
   }
 
   .navbar,
-  .app-main {
+  .app-main,
+  .modal-backdrop {
     display: none !important;
   }
 
@@ -559,6 +561,122 @@ body,
     color: #000000;
     background: #ffffff;
     font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .reporte-impresion {
+    display: block !important;
+    position: relative;
+    width: 100%;
+    color: #111827;
+    background-color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .reporte-marca-agua {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    max-width: 65%;
+    height: auto;
+    opacity: 0.06;
+    transform: translate(-50%, -50%) rotate(-24deg);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .reporte-bono-header,
+  .reporte-resumen-bono,
+  .reporte-tabla {
+    position: relative;
+    z-index: 1;
+  }
+
+  .reporte-bono-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e5e7eb;
+    margin-bottom: 16px;
+  }
+
+  .reporte-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .reporte-logo {
+    height: 36px;
+    width: auto;
+    max-width: none;
+    display: block;
+  }
+
+  .reporte-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .reporte-meta p {
+    margin: 2px 0;
+    font-size: 12px;
+    color: #374151;
+    text-align: right;
+  }
+
+  .reporte-resumen-bono {
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background-color: #f9fafb;
+  }
+
+  .reporte-monto-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .reporte-monto-box strong {
+    font-size: 24px;
+    color: #111827;
+  }
+
+  .reporte-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .reporte-kpis > div {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 10px;
+    background-color: #ffffff;
+  }
+
+  .reporte-kpis span {
+    display: block;
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  .reporte-kpis strong {
+    font-size: 15px;
+    color: #111827;
+  }
+
+  .reporte-nota {
+    margin: 0;
+    font-size: 12px;
+    color: #4b5563;
   }
 
   .reporte-banner {
@@ -671,7 +789,7 @@ body,
 }
 
 /* ==========================================================================
-   8. MODAL DE CONFIGURACIÓN (ModalConfiguracion)
+8. MODAL DE CONFIGURACIÓN (ModalConfiguracion)
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
