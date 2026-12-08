@@ -1,13 +1,4 @@
-function aNumeroSeguro(valor, fallback = 0) {
-  const num = Number(valor);
-  return Number.isFinite(num) ? num : fallback;
-}
-
-function formatearHoras(valor) {
-  const num = aNumeroSeguro(valor, 0);
-  const redondeado = Math.round(num * 10) / 10;
-  return Number.isInteger(redondeado) ? String(redondeado) : redondeado.toFixed(1);
-}
+import { aNumeroSeguro, formatearHoras } from "../utils/formato";
 
 export function ResumenMes({
   mesSeleccionado = "",
