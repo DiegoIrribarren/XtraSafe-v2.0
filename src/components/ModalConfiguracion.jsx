@@ -179,7 +179,7 @@ export function ModalConfiguracion({
           <input
             id="cfg-nombre"
             type="text"
-            placeholder="Ej. VASQUEZ IRRIBARREN DIEGO"
+            placeholder="Ej. Keiko Castillo García"
             value={form.nombre}
             onChange={handleChange("nombre")}
             maxLength={MAX_NOMBRE}

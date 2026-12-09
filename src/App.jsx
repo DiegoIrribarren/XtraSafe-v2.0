@@ -79,10 +79,15 @@ const MESES = [
   "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre",
 ];
 
+function obtenerMesActual() {
+  const hoy = new Date();
+  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+}
 function generarOpcionesMeses() {
   const fechaInicio = new Date(2026, 9, 1);
   const hoy = new Date();
-  const cursor = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  // CAMBIO: empieza en el mes siguiente, para poder ver registros de fechas futuras
+  const cursor = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1);
   const lista = [];
 
   while (cursor >= fechaInicio) {
@@ -138,9 +143,7 @@ export function App() {
   const [modalAbierto, setModalAbierto] = useState(esPrimerIngreso);
 
   const opcionesMeses = useMemo(() => generarOpcionesMeses(), []);
-  const [mesSeleccionado, setMesSeleccionado] = useState(
-    () => opcionesMeses[0]?.value || "2026-12"
-  );
+   const [mesSeleccionado, setMesSeleccionado] = useState(() => obtenerMesActual());
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -224,11 +227,22 @@ export function App() {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
-  const handleGuardarDia = (nuevoRegistro) => {
+   const handleGuardarDia = (nuevoRegistro) => {
+    const yaExiste = registros.some((r) => r.fecha === nuevoRegistro.fecha);
+
+    if (yaExiste) {
+      const fechaLegible = nuevoRegistro.fecha.split("-").reverse().join("/");
+      const reemplazar = window.confirm(
+        `Ya hay un registro para el ${fechaLegible}. ¿Quieres reemplazarlo?`
+      );
+      if (!reemplazar) return false;
+    }
+
     setRegistros((prev) => {
       const sinRepetirFecha = prev.filter((r) => r.fecha !== nuevoRegistro.fecha);
       return [...sinRepetirFecha, nuevoRegistro];
     });
+    return true;
   };
 
   const handleEliminarRegistro = (id) => {

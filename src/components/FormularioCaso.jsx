@@ -57,7 +57,7 @@ export function FormularioCaso({ onAgregarCaso }) {
             <input
               type="text"
               id="inputNumCaso"
-              placeholder="Ej. 89675933"
+              placeholder="Ej. 89678888"
               value={numCaso}
               onChange={(e) => setNumCaso(e.target.value)}
               required

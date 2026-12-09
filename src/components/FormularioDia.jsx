@@ -73,6 +73,12 @@ export function FormularioDia({ onGuardarDia }) {
         return;
       }
 
+      // CAMBIO 1: turno normal con inicio y fin iguales
+      if (form.normInicio === form.normFin) {
+        setErrorMsg("El inicio y el fin del turno normal no pueden ser iguales.");
+        return;
+      }
+
       const hayExtra = form.extraInicio !== "" || form.extraFin !== "";
 
       if (hayExtra) {
@@ -80,6 +86,13 @@ export function FormularioDia({ onGuardarDia }) {
           setErrorMsg("Completa inicio y fin de las horas extras en formato 24 h (ej. 15:00).");
           return;
         }
+
+        // CAMBIO 2: horas extras con inicio y fin iguales
+        if (form.extraInicio === form.extraFin) {
+          setErrorMsg("El inicio y el fin de las horas extras no pueden ser iguales.");
+          return;
+        }
+
         horasBrutas = calcularDiferenciaHoras(form.extraInicio, form.extraFin);
         if (typeof horasBrutas !== "number" || Number.isNaN(horasBrutas) || horasBrutas <= 0) {
           setErrorMsg("El rango de horas extras debe generar más de 0 horas.");
@@ -123,7 +136,10 @@ export function FormularioDia({ onGuardarDia }) {
       observacion: obsFinal,
     };
 
-    onGuardarDia?.(nuevoRegistro);
+    // CAMBIO 3: si el usuario canceló el reemplazo, conserva lo escrito
+    const guardado = onGuardarDia?.(nuevoRegistro);
+    if (guardado === false) return;
+
     setErrorMsg("");
     setForm(ESTADO_INICIAL);
   };
