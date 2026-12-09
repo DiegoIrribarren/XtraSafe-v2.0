@@ -7,6 +7,7 @@ export function ResumenMes({
   sinSueldoConfigurado = false,
   resumen = {
     totalSoles: 0,
+    montoFeriado: 0,
     totalHoras: 0,
     horas25: 0,
     horas35: 0,
@@ -14,6 +15,7 @@ export function ResumenMes({
   },
 }) {
   const totalSoles = aNumeroSeguro(resumen?.totalSoles, 0);
+  const montoFeriado = aNumeroSeguro(resumen?.montoFeriado, 0);
   const totalHorasTexto = formatearHoras(resumen?.totalHoras);
   const horas25Texto = formatearHoras(resumen?.horas25);
   const horas35Texto = formatearHoras(resumen?.horas35);
@@ -76,6 +78,9 @@ export function ResumenMes({
           <span className="cajita-tag">Especial</span>
           <strong className="cajita-titulo">Feriado</strong>
           <span className="cajita-valor num-tabular">{horasFeriadoTexto} h</span>
+          {tieneFeriado && (
+            <span className="cajita-tag num-tabular">S/ {montoFeriado.toFixed(2)}</span>
+          )}
         </div>
       </div>
     </section>
